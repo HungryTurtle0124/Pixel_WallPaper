@@ -9,13 +9,13 @@ current build/run instructions, measured results, and limitations, and
 [architecture notes](docs/ARCHITECTURE.md) for implementation details.
 
 The current implementation uses a WPF controller and separate C# renderer targeting
-`net8.0-windows`, with Vortice/Direct3D 11, three 480×270 scenes, Win32 desktop
+`net11.0-windows`, with Vortice/Direct3D 11, three 480×270 scenes, Win32 desktop
 hosting, performance-aware suspension, and 15/30/60 FPS modes. Closing the WPF
 controller leaves the independent renderer running; reopening reconnects to live
 state and explicit Stop shuts it down. The broader project
 split, additional scenes, and interfaces proposed below are future options rather
 than requirements for the existing prototype. The repository's SDK selection is in
-`global.json`; its SDK version is independent of the .NET 8 runtime target.
+`global.json`; the applications and verification helper use SDK 11 and .NET 11.
 
 I want to build a lightweight Windows wallpaper engine focused specifically on retro/pixel-art procedural wallpapers.
 

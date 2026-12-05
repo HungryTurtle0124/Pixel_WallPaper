@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')]
-    [string]$Version = '0.10.0',
+    [string]$Version = '0.10.1',
     [string]$OutputDirectory
 )
 
@@ -43,6 +43,9 @@ function Verify-App([string]$Directory, [string]$App, [string[]]$DesktopFiles = 
     if ($config.includedFrameworks.name -notcontains 'Microsoft.NETCore.App') {
         throw "$App does not declare an included .NET runtime."
     }
+    if ($config.tfm -ne 'net11.0' -or @($config.includedFrameworks | Where-Object { $_.version -notlike '11.0.*' }).Count) {
+        throw "$App must include .NET 11 runtimes."
+    }
     if ($DesktopFiles.Count -and $config.includedFrameworks.name -notcontains 'Microsoft.WindowsDesktop.App') {
         throw "$App does not declare an included Windows Desktop runtime."
     }
@@ -78,7 +81,7 @@ try {
 
     Copy-Item -LiteralPath (Join-Path $repository 'docs/PORTABLE.txt') -Destination (Join-Path $folder 'README.txt')
     Verify-App $folder 'PixelWallpaper.App' @('PresentationFramework.dll', 'PresentationNative_cor3.dll', 'vcruntime140_cor3.dll')
-    Verify-App $tray 'PixelWallpaper.Tray' @('System.Windows.Forms.dll', 'vcruntime140_cor3.dll')
+    Verify-App $tray 'PixelWallpaper.Tray' @('System.Windows.Forms.dll')
     Verify-App $renderer 'PixelWallpaper.Renderer'
     Require-Files $renderer @(
         'Vortice.Direct3D11.dll', 'Vortice.DXGI.dll', 'Vortice.Direct2D1.dll', 'Vortice.DirectX.dll',

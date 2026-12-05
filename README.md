@@ -1,7 +1,7 @@
 # Pixel Wallpaper
 
 A lightweight Windows wallpaper engine for procedural pixel-art scenes. It uses
-C#, .NET 8, Direct3D 11 through Vortice, and Win32 desktop integration to render
+C#, .NET 11, Direct3D 11 through Vortice, and Win32 desktop integration to render
 behind the desktop icons without a browser engine or video playback.
 
 **Status: Milestones 1–10 implemented.** A small WPF controller and optional tray
@@ -34,13 +34,13 @@ drawing, and presentation stop; GPU resources remain resident for quick resume.
 
 - Windows x64 and a Direct3D 11 GPU supporting feature level 11.0.
 - **Windows 11 25H2 was tested. The Windows 10 desktop-host branch is not yet verified.**
-  The Win32 APIs used require Windows 10 version 1703 or later.
-- The portable ZIP includes the .NET 8 runtime. For a development build, install
-  the **.NET 8 Windows Desktop Runtime** for WPF and the optional Windows Forms
-  tray. The development renderer needs the .NET 8 runtime.
-- To build, the **.NET SDK selected by `global.json`**: currently 10.0.402, with
-  roll-forward within newer .NET 10 feature bands. This SDK builds the
-  `net8.0-windows` target; the SDK version and runtime target are separate choices.
+- The portable ZIP includes the .NET 11 runtime. For a development build, install
+  the **.NET 11 Windows Desktop Runtime** for WPF and the optional Windows Forms
+  tray. The development renderer needs the .NET 11 runtime.
+- To build, the **.NET SDK selected by `global.json`**: currently 11.0.100, with
+  roll-forward within newer .NET 11.0 feature bands and prerelease SDKs excluded.
+  All three applications and the verification helper target `net11.0-windows`.
+  Visual Studio builds require Visual Studio 2026 version 18.12 or newer.
 
 NuGet restores `Vortice.Direct3D11`, `Vortice.DXGI`, and `Vortice.Direct2D1` 3.8.3.
 The last package supplies WIC image-decoding bindings; rendering uses Direct3D 11.
@@ -62,9 +62,9 @@ No shader regeneration or extra asset download is required for a normal build.
 
 ## Portable ZIP
 
-Extract the whole `PixelWallpaper-v0.10.0-win-x64.zip` to a folder you can keep.
+Extract the whole `PixelWallpaper-v0.10.1-win-x64.zip` to a folder you can keep.
 Double-click `PixelWallpaper.App.exe` in the extracted folder. The package
-includes .NET 8 and needs no installer or Visual Studio. Keep `Renderer/` and
+includes .NET 11 and needs no installer or Visual Studio. Keep `Renderer/` and
 `Tray/` beside the controller. Closing Settings leaves the wallpaper running.
 
 To create the ZIP from source with the SDK selected by `global.json`, run:
@@ -78,6 +78,11 @@ uses a clean staging folder and locked NuGet restore. To keep a previous
 package, use `-OutputDirectory` to build into a different folder. Use `-Version`
 to set the version in the folder and ZIP names. The first publish may download
 the x64 runtime packs from NuGet.
+
+Version 0.10.1 uses .NET 11 for the controller, renderer, and tray. The historical
+M10 version 0.10.0 ZIP contains its original .NET 8.0.32 runtime. Saved settings
+use the same LocalAppData location across versions. Stop the previous wallpaper,
+exit its tray, and close Settings before launching a different version.
 
 For removal or relocation, turn off **Start Wallpaper with Windows** first,
 then stop the wallpaper, exit the tray, and close Settings. You can now move or
@@ -97,7 +102,7 @@ A clean Windows machine and actual sign-in remain untested.
 ## Run the settings application
 
 ```powershell
-& .\src\PixelWallpaper.App\bin\Release\net8.0-windows\PixelWallpaper.App.exe
+& .\src\PixelWallpaper.App\bin\Release\net11.0-windows\PixelWallpaper.App.exe
 ```
 
 Choose **Rainy Forest**, **Campfire**, or **Giant Maple Tree**, select a performance
@@ -199,7 +204,7 @@ old failure. Standalone launches keep their error dialog.
 The renderer can still run without WPF:
 
 ```powershell
-& .\src\PixelWallpaper.Renderer\bin\Release\net8.0-windows\PixelWallpaper.Renderer.exe
+& .\src\PixelWallpaper.Renderer\bin\Release\net11.0-windows\PixelWallpaper.Renderer.exe
 ```
 
 Standalone defaults remain Rainy Forest, Balanced/30 FPS with fullscreen pausing enabled.
@@ -210,7 +215,7 @@ Use `--startup` to load the saved preferences and wait for Explorer readiness.
 For the original normal-window preview:
 
 ```powershell
-& .\src\PixelWallpaper.Renderer\bin\Release\net8.0-windows\PixelWallpaper.Renderer.exe --windowed
+& .\src\PixelWallpaper.Renderer\bin\Release\net11.0-windows\PixelWallpaper.Renderer.exe --windowed
 ```
 
 Append `--scene campfire` for the Campfire preview. Fire animation remains 8 FPS
@@ -231,7 +236,7 @@ as startup project and set its command-line argument to `--windowed`.
 Use **Stop Wallpaper** in settings or the tray. The standalone command remains available:
 
 ```powershell
-& .\src\PixelWallpaper.Renderer\bin\Release\net8.0-windows\PixelWallpaper.Renderer.exe --stop
+& .\src\PixelWallpaper.Renderer\bin\Release\net11.0-windows\PixelWallpaper.Renderer.exe --stop
 ```
 
 **Ctrl+Alt+Shift+Q** also stops desktop mode if the hotkey was available at startup.
@@ -239,6 +244,13 @@ Use `--stop` if another application owns that shortcut. Shutdown releases owned
 Direct3D and Win32 resources and reveals the saved Windows wallpaper.
 
 ## Measured performance
+
+Version 0.10.1 on .NET 11, Giant Maple Tree in Balanced mode: **29.68 FPS**,
+**0.313% machine-normalized CPU**, **57.05 MiB working set**, and **36.61 MiB
+private memory**. The 20-second frame sample recorded zero render-thread
+allocations. The CPU/memory sample lasted 28.08 seconds with no handle growth.
+Twenty coarse process 3D GPU samples reported 0.00% average, excluding DWM.
+The .NET 11 portable ZIP is 155.54 MiB and its extracted folder is 354.23 MiB.
 
 Milestone 10 portable release, Giant Maple Tree in Balanced mode on Windows 11
 25H2. These are 20-second samples. CPU is normalized to the whole machine. GPU
@@ -467,7 +479,7 @@ and stale settings protection between two disconnected clients.
 For Milestone 8 lifecycle checks (no visible fullscreen fixture):
 
 ```powershell
-$renderer = (Resolve-Path .\src\PixelWallpaper.App\bin\Release\net8.0-windows\Renderer\PixelWallpaper.Renderer.exe).Path
+$renderer = (Resolve-Path .\src\PixelWallpaper.App\bin\Release\net11.0-windows\Renderer\PixelWallpaper.Renderer.exe).Path
 dotnet run --project .\tests\PixelWallpaper.Verification -c Release -- --lifecycle "$renderer"
 ```
 
@@ -480,7 +492,7 @@ only with the normal wallpaper stopped. These crash tests are never run by the a
 For all three scenes, live modes, allocations, pause behavior and repeated scene switching:
 
 ```powershell
-$renderer = (Resolve-Path .\src\PixelWallpaper.App\bin\Release\net8.0-windows\Renderer\PixelWallpaper.Renderer.exe).Path
+$renderer = (Resolve-Path .\src\PixelWallpaper.App\bin\Release\net11.0-windows\Renderer\PixelWallpaper.Renderer.exe).Path
 dotnet run --project .\tests\PixelWallpaper.Verification -c Release -- --scenes "$renderer"
 ```
 

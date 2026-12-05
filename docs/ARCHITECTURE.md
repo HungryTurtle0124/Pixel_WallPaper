@@ -4,8 +4,21 @@ Implementation details through Milestone 10. Paths below are relative to the rep
 
 ## Portable deployment
 
+`global.json` selects SDK 11.0.100 or a later stable 11.0 feature band. All three
+applications and the verification helper target `net11.0-windows`, using the
+default C# language version for .NET 11. Version 0.10.1 publishes include .NET 11
+reference/runtime dependencies. The historical M10 version 0.10.0 ZIP retains
+its original bundled 8.0.32 runtime.
+
+The .NET 11 migration passed Release builds, the three-scene 15/30/60 FPS and
+allocation suite, fullscreen and maximized-window checks, session/power notification
+tests, and independent lifecycle/crash recovery. A short Balanced Maple sample
+measured 29.68 FPS and 0.313% machine-normalized CPU with zero render-thread
+allocations and no handle growth. Packaged Settings/tray controls and real
+lock/unlock resume were also verified.
+
 `scripts/publish-portable.ps1` publishes the WPF controller, renderer, and tray as
-separate self-contained `win-x64` .NET 8 applications. It places the controller
+separate self-contained `win-x64` .NET 11 applications. It places the controller
 at the root and the companion publishes in `Renderer/` and `Tray/`. The
 controller's regular copy targets are skipped in this mode so each companion
 comes from `dotnet publish`. The script keeps build intermediates in its staging
@@ -194,7 +207,7 @@ shutdown releases the scene before the renderer's shared sprite pipeline.
 
 ## WPF controller and renderer boundary
 
-`src/PixelWallpaper.App` is a small `net8.0-windows` WPF executable. The existing
+`src/PixelWallpaper.App` is a small `net11.0-windows` WPF executable. The existing
 renderer remains a separate executable. WPF does not host the swap chain or load
 Vortice; its package graph has no third-party UI dependencies. Development builds
 copy the renderer and tray outputs into their companion subdirectories. The
@@ -495,14 +508,14 @@ automatic device-loss recovery is outside this milestone.
 
 Direct packages: `Vortice.Direct3D11`, `Vortice.DXGI`, and `Vortice.Direct2D1`,
 all pinned to 3.8.3. The last package supplies the `Vortice.WIC` image-decoding
-types; this application does not create a Direct2D renderer. Its .NET 8 assembly
-is approximately 523 KiB and reuses the existing Vortice/SharpGen dependencies.
+types; this application does not create a Direct2D renderer. The compatible
+Vortice assemblies reuse the existing Vortice/SharpGen dependencies.
 `packages.lock.json` records the resolved dependency graph. Vortice pulls in
 `Vortice.DirectX`, `Vortice.Mathematics`, `SharpGen.Runtime`, and
 `SharpGen.Runtime.COM`, with the latter two currently using 2.4.2-beta as required
-by Vortice. Required transitive Microsoft libraries include System.Text.Json,
-System.Text.Encodings.Web, and System.IO.Pipelines. Referencing these assemblies
-does not start background JSON processing or any browser/framework service.
+by Vortice. The .NET 11 framework supplies Microsoft runtime libraries such as
+System.Text.Json. Referencing these assemblies does not start background JSON
+processing or any browser/framework service.
 
 No shader compiler is loaded by the running renderer. The six small `.cso`
 files are embedded resources, generated from the adjacent HLSL files. After

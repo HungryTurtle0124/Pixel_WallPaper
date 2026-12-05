@@ -2,7 +2,7 @@ Pixel Wallpaper Engine — Windows x64 portable release
 
 Extract the entire ZIP into a folder you can keep. Open the extracted folder
 and double-click PixelWallpaper.App.exe. Keep the Renderer and Tray folders
-beside it. The package includes .NET 8 and needs neither Visual Studio nor a
+beside it. The package includes .NET 11 and needs neither Visual Studio nor a
 separate .NET installation. It uses Windows Explorer and a Direct3D 11 GPU
 supporting feature level 11.0. Desktop mode was tested on Windows 11 25H2.
 The Windows 10 desktop-host path remains unverified.
